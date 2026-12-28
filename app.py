@@ -9,8 +9,8 @@ import time
 st.set_page_config(page_title="Sehat Connect", page_icon="🩺", layout="wide")
 
 # Initialize Groq API
-groq_api_key = st.secrets["groq_api_key"]
-client = Groq(api_key=groq_api_key)
+groq_api_key = os.getenv("GROQ_API_KEY") or os.getenv("groq_api_key")
+client = Groq(api_key=groq_api_key or "missing")  # without a key the page still opens
 
 # Initialize session state for navigation if not exists
 if 'page' not in st.session_state:
@@ -19,7 +19,7 @@ if 'page' not in st.session_state:
 ## Sidebar
 with st.sidebar:
     # Add the image logo
-    st.image("logo-removebg-preview.png", use_column_width=True)
+    st.image("logo-removebg-preview.png", width="stretch")
 
     selected = option_menu(
         menu_title="Navigation",
@@ -104,12 +104,11 @@ def get_ai_response(prompt, system_role):
                 {"role": "system", "content": system_role},
                 {"role": "user", "content": prompt}
             ],
-            model="llama3-70b-8192",
+            model="openai/gpt-oss-120b",
         )
         return chat_completion.choices[0].message.content
-    except Exception as e:
-        st.error(f"Error in AI response: {str(e)}")
-        return "I'm sorry, I couldn't generate a response at this time."
+    except Exception:
+        return "The AI is not available right now. Everything else in this app still works."
 
 def get_nutrition_plan(age, weight, height, goal, duration):
     bmi = weight / ((height/100)**2)
@@ -127,7 +126,7 @@ def generate_pdf(content, filename):
 # Page functions
 def home():
     st.title("Welcome to ") 
-    st.image('logo-removebg--preview.png', use_column_width=True)
+    st.image('logo-removebg--preview.png', width="stretch")
     st.write("Are you feeling sick? Let our AI-powered doctor assist you!")
 
     # Add virtual tips that change every 10 seconds
